@@ -1,8 +1,8 @@
 // Three.js Transpiler r165
 
-import { vec4, mod, tslFn, float, floor, overloadingFn, mul, sub, vec3, fract, abs, dot, vec2, step, clamp, max, If } from 'three/nodes';
+import { vec4, mod, Fn, float, floor, overloadingFn, mul, sub, vec3, fract, abs, dot, vec2, step, clamp, max, If } from 'three/tsl';
 
-const permute_0 = tslFn( ( [ x_immutable ] ) => {
+const permute_0 = Fn( ( [ x_immutable ] ) => {
 
 	const x = vec4( x_immutable ).toVar();
 
@@ -10,7 +10,7 @@ const permute_0 = tslFn( ( [ x_immutable ] ) => {
 
 } );
 
-const permute_1 = tslFn( ( [ x_immutable ] ) => {
+const permute_1 = Fn( ( [ x_immutable ] ) => {
 
 	const x = float( x_immutable ).toVar();
 
@@ -20,7 +20,7 @@ const permute_1 = tslFn( ( [ x_immutable ] ) => {
 
 const permute = overloadingFn( [ permute_0, permute_1 ] );
 
-const taylorInvSqrt_0 = tslFn( ( [ r_immutable ] ) => {
+const taylorInvSqrt_0 = Fn( ( [ r_immutable ] ) => {
 
 	const r = vec4( r_immutable ).toVar();
 
@@ -28,7 +28,7 @@ const taylorInvSqrt_0 = tslFn( ( [ r_immutable ] ) => {
 
 } );
 
-const taylorInvSqrt_1 = tslFn( ( [ r_immutable ] ) => {
+const taylorInvSqrt_1 = Fn( ( [ r_immutable ] ) => {
 
 	const r = float( r_immutable ).toVar();
 
@@ -38,7 +38,7 @@ const taylorInvSqrt_1 = tslFn( ( [ r_immutable ] ) => {
 
 const taylorInvSqrt = overloadingFn( [ taylorInvSqrt_0, taylorInvSqrt_1 ] );
 
-const grad4 = tslFn( ( [ j_immutable, ip_immutable ] ) => {
+const grad4 = Fn( ( [ j_immutable, ip_immutable ] ) => {
 
 	const ip = vec4( ip_immutable ).toVar();
 	const j = float( j_immutable ).toVar();
@@ -59,7 +59,7 @@ const grad4 = tslFn( ( [ j_immutable, ip_immutable ] ) => {
 
 } );
 
-const simplexNoise4d = tslFn( ( [ v_immutable ] ) => {
+const simplexNoise4d = Fn( ( [ v_immutable ] ) => {
 
 	const v = vec4( v_immutable ).toVar();
 	const C = vec2( 0.138196601125010504, 0.309016994374947451 );
@@ -157,3 +157,4 @@ simplexNoise4d.setLayout( {
 } );
 
 export { permute, taylorInvSqrt, grad4, simplexNoise4d };
+

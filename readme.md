@@ -1,5 +1,7 @@
 # Three.js TSL
 
+![preview](./img/preview.jpg)
+
 ## Setup
 Download [Node.js](https://nodejs.org/en/download/).
 Run this followed commands:

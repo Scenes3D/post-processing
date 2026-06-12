@@ -1,16 +1,14 @@
 import GUI from 'lil-gui'
 import * as THREE from 'three'
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
-import { If, min, MeshBasicNodeMaterial, SpriteNodeMaterial, color, range, sin, instanceIndex, timerDelta, smoothstep, step, timerGlobal, tslFn, uniform, uv, vec3, vec4, positionWorld, vec2, normalWorld, mix, max, rangeFog, densityFog, uint, hash, float, viewportDepthTexture, depthTexture, viewportSharedTexture, pass, cameraNear, cameraFar } from 'three/examples/jsm/nodes/Nodes.js'
-import WebGPURenderer from 'three/examples/jsm/renderers/webgpu/WebGPURenderer.js'
-import { storage } from 'three/examples/jsm/nodes/Nodes.js'
-import StorageInstancedBufferAttribute from 'three/examples/jsm/renderers/common/StorageInstancedBufferAttribute.js'
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { If, min, color, range, sin, instanceIndex, deltaTime, smoothstep, step, time, Fn, uniform, uv, vec3, vec4, positionWorld, vec2, normalWorld, mix, max, fog, rangeFogFactor, densityFog, uint, hash, float, viewportDepthTexture, viewportSharedTexture, pass, cameraNear, cameraFar, storage } from 'three/tsl'
+import { WebGPURenderer, StorageInstancedBufferAttribute, RenderPipeline } from 'three/webgpu'
 import { simplexNoise4d } from './tsl/simplexNoise4d.js'
-import { GLTFLoader, Wireframe } from 'three/examples/jsm/Addons.js'
-import { TransformControls } from 'three/addons/controls/TransformControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { TransformControls } from 'three/addons/controls/TransformControls.js'
+import { gaussianBlur } from 'three/addons/tsl/display/GaussianBlurNode.js'
 import gridMaterial from './GridMaterial.js'
-import { MeshStandardNodeMaterial } from 'three/examples/jsm/nodes/Nodes.js'
-import PostProcessing from 'three/examples/jsm/renderers/common/PostProcessing.js'
+import { MeshStandardNodeMaterial } from 'three/webgpu'
 
 /**
  * Base
@@ -93,9 +91,10 @@ gui
 const focusPoint = new THREE.Object3D()
 scene.add(focusPoint)
 
+const focusDistance = uniform(camera.position.distanceTo(focusPoint.position))
+
 const focusPointControls = new TransformControls(camera, renderer.domElement)
 focusPointControls.attach(focusPoint)
-scene.add(focusPointControls)
 
 focusPointControls.addEventListener('change', (event) =>
 {
@@ -110,18 +109,17 @@ focusPointControls.addEventListener('dragging-changed', (event) =>
 /**
  * Post processing
  */
-const postProcessing = new PostProcessing(renderer)
+const postProcessing = new RenderPipeline(renderer)
 
 // Color
 const colorPass = pass(scene, camera)
 
 // Depth
-const depthPass = colorPass.getDepthNode()
-const absoluteDepth = depthPass.mul(camera.far - camera.near)
+const viewZ = colorPass.getViewZNode()
+const absoluteDepth = viewZ.negate()
 const colorPassNode = colorPass.getTextureNode();
 
 // Focus blur
-const focusDistance = uniform(camera.position.distanceTo(focusPoint.position))
 const focusAmplitude = uniform(5)
 const focusStart = uniform(1)
 const blurMax = uniform(3)
@@ -129,8 +127,7 @@ const blurMultiplier = uniform(1.5)
 
 const focus = absoluteDepth.sub(focusDistance).abs().smoothstep(focusStart, focusStart.add(focusAmplitude))
 const blur = focus.mul(blurMultiplier).min(blurMax)
-const focusBlurPass = colorPassNode.gaussianBlur(4)
-focusBlurPass.directionNode = blur
+const focusBlurPass = gaussianBlur(colorPassNode, blur, 4)
 
 // Output
 postProcessing.outputNode = focusBlurPass
@@ -184,24 +181,24 @@ floor.rotation.x = - Math.PI * 0.5
 floor.position.y = 0
 scene.add(floor)
 
-scene.fogNode = rangeFog(color('#1b191f'), 20, 30)
+scene.fogNode = fog(color('#1b191f'), rangeFogFactor(20, 30))
 
 /**
  * Animate
  */
 const clock = new THREE.Clock()
 
-const tick = () =>
+const tick = async () =>
 {
     // Update camera controls
     cameraControls.update()
 
     // Render
-    // renderer.renderAsync(scene, camera)
-    postProcessing.renderAsync()
+    postProcessing.render()
 
     // Call tick again on the next frame
     window.requestAnimationFrame(tick)
 }
 
+await renderer.init()
 tick()

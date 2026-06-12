@@ -1,8 +1,8 @@
 // Three.js Transpiler r164
 
-import { vec4, mod, tslFn, mul, sub, vec3, vec2, dot, floor, step, min, max, float, abs } from 'three/nodes';
+import { vec4, mod, Fn, mul, sub, vec3, vec2, dot, floor, step, min, max, float, abs } from 'three/tsl';
 
-const permute = tslFn( ( [ x_immutable ] ) => {
+const permute = Fn( ( [ x_immutable ] ) => {
 
 	const x = vec4( x_immutable ).toVar();
 
@@ -10,7 +10,7 @@ const permute = tslFn( ( [ x_immutable ] ) => {
 
 } );
 
-const taylorInvSqrt = tslFn( ( [ r_immutable ] ) => {
+const taylorInvSqrt = Fn( ( [ r_immutable ] ) => {
 
 	const r = vec4( r_immutable ).toVar();
 
@@ -18,7 +18,7 @@ const taylorInvSqrt = tslFn( ( [ r_immutable ] ) => {
 
 } );
 
-const simplexNoise3d = tslFn( ( [ v_immutable ] ) => {
+const simplexNoise3d = Fn( ( [ v_immutable ] ) => {
 
 	const v = vec3( v_immutable ).toVar();
 	const C = vec2( 1.0 / 6.0, 1.0 / 3.0 );
@@ -92,3 +92,4 @@ simplexNoise3d.setLayout( {
 } );
 
 export { permute, taylorInvSqrt, simplexNoise3d };
+

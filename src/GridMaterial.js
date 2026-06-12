@@ -1,6 +1,7 @@
-import { If, min, MeshBasicNodeMaterial, SpriteNodeMaterial, color, range, sin, instanceIndex, timerDelta, smoothstep, step, timerGlobal, tslFn, uniform, uv, vec3, vec4, positionWorld, vec2, normalWorld, mix, max, rangeFog, densityFog } from 'three/examples/jsm/nodes/Nodes.js'
+import { MeshBasicNodeMaterial } from 'three/webgpu'
+import { If, min, color, step, Fn, uniform, vec3, vec4, positionWorld, vec2, normalWorld, mix, max } from 'three/tsl'
 
-const projectedGridUv = tslFn(([ position, normal ]) =>
+const projectedGridUv = Fn(([ position, normal ]) =>
 {
     const dotX = normal.dot(vec3(1, 0, 0)).abs()
     const dotY = normal.dot(vec3(0, 1, 0)).abs()
@@ -24,7 +25,7 @@ const projectedGridUv = tslFn(([ position, normal ]) =>
     return uv
 })
 
-const projectedGrid = tslFn(([scale, thickness, offset]) =>
+const projectedGrid = Fn(([scale, thickness, offset]) =>
 {
     const uv = projectedGridUv(positionWorld, normalWorld).div(scale).add(thickness.mul(0.5)).add(offset).mod(1)
     return max(
