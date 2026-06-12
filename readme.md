@@ -1,6 +1,6 @@
-# Three.js TSL
-
 ![preview](./img/preview.jpg)
+
+# Three.js TSL
 
 ## Setup
 Download [Node.js](https://nodejs.org/en/download/).
